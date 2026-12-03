@@ -10,23 +10,27 @@
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
-    <main id="world" aria-label="Two observers meeting, sharing a poem, and watching the moon together">
+    <main id="world" aria-label="Two observers holding hands and lying beneath a poem written in the moonlit sky">
       <div id="loading" role="status"><span></span><p>Waiting for the moon</p></div>
       <div id="error" role="alert" hidden><h1>The meadow needs WebGL</h1><p>Please open this page in a browser with hardware acceleration enabled.</p><button id="retry">Try again</button></div>
+      <div id="scene-fade" aria-hidden="true"></div>
       <nav id="controls" aria-label="Scene controls">
         <button id="motion" aria-label="Pause night" aria-pressed="false" title="Pause night (Space)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10M13 5v10"/></svg></button>
         <span class="divider"></span>
         <label class="quality"><span class="sr-only">Rendering quality</span><select id="quality" aria-label="Rendering quality"><option value="auto">Auto</option><option value="high">High</option><option value="low">Low</option></select></label>
         <span class="divider"></span>
+        <button id="mute" aria-label="Mute audio" aria-pressed="false">Sound on</button>
+        <label class="volume-control"><span class="sr-only">Audio volume</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.65" aria-label="Audio volume"></label>
+        <span class="divider"></span>
         <button id="fullscreen" aria-label="Enter fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/></svg></button>
       </nav>
       <header id="masthead"><a href="/" aria-label="Quiet Observers home"><span class="moon-mark">☾</span> QUIET OBSERVERS</a><span class="edition">A LITTLE MOMENT, FOREVER</span></header>
       <div id="journey"><p id="journey-hint">Arrow keys to walk · Find her beneath the moon</p><button id="approach">Walk to her <span aria-hidden="true">↗</span></button></div>
-      <section id="dialogue" aria-label="A poem shared beneath the moon" hidden>
-        <div aria-live="polite" aria-atomic="true"><span id="speaker"></span><p id="dialogue-line"></p></div>
-        <button id="dialogue-next">Continue <span>Enter →</span></button>
+      <section id="sky-poem" aria-label="The Moon, a poem written in the sky" hidden>
+        <p class="sr-only">The Moon / saw us dancing / that night. / it was / only us and the... / moon, watching</p>
+        <div aria-hidden="true"><span class="sky-line sky-title"></span><span class="sky-line"></span><span class="sky-line"></span><span class="sky-line"></span><span class="sky-line"></span><span class="sky-line"></span></div>
       </section>
-      <section id="closing" aria-live="polite" hidden><p>Some nights don't need an ending.<br>Just you, me, and the moon.</p><button id="restart">Live this night again ↺</button></section>
+      <section id="closing" aria-live="polite" hidden><p>Some nights don't need an ending.<br> Just you, me, and the moon.</p><button id="restart">Live this night again ↺</button></section>
       <div id="walk-pad" aria-label="Walking controls"><button data-key="ArrowUp" aria-label="Walk forward">↑</button><button data-key="ArrowLeft" aria-label="Walk left">←</button><button data-key="ArrowDown" aria-label="Walk backward">↓</button><button data-key="ArrowRight" aria-label="Walk right">→</button></div>
       <p id="notice" role="status" aria-live="polite"></p>
     </main>

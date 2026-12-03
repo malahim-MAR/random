@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import './style.css';
+import { HandHold } from './HandHold.js';
+import { SkyPoem } from './SkyPoem.js';
+import { CameraDirector } from './CameraDirector.js';
+import { CinematicEffects } from './CinematicEffects.js';
+import { AudioManager } from './AudioManager.js';
+import { SceneTransition } from './SceneTransition.js';
 import { createEncounter } from './encounter.js';
 import { nightAtmosphere, nightFragment } from './night.js';
 
@@ -17,14 +19,14 @@ const full = document.querySelector('#fullscreen');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let paused = false;
 let sceneTime = 0;
-let renderer, composer, grass, grassGeometry, skyMaterial;
+let renderer, composer, grass, grassGeometry, skyMaterial, sky, director, effects, audio, transition;
 let hideTimer, noticeTimer;
 let qualityMode = 'auto';
 let autoLow = innerWidth < 700 || (navigator.hardwareConcurrency || 8) < 5;
 let frames = 0, elapsed = 0, adapted = false;
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2('#18243e', 0.013);
-const moonDirection = new THREE.Vector3(.28,.027,-1).normalize();
+const moonDirection = new THREE.Vector3(.04,.14,-1).normalize();
 const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 300);
 camera.position.set(0, 4.1, 10);
 
@@ -132,11 +134,11 @@ function makeRobot(isSmall) {
 function makeSky() {
   skyMaterial = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false,
-    uniforms: { uMoonDirection: { value: moonDirection }, uMoonRadius: { value: .016 } },
+    uniforms: { uTime: { value: 0 }, uMoonDirection: { value: moonDirection }, uMoonRadius: { value: .043 } },
     vertexShader: `varying vec3 vWorld; void main(){vWorld=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader: nightFragment
   });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(230, 32, 16), skyMaterial);
+  sky = new THREE.Mesh(new THREE.SphereGeometry(230, 32, 16), skyMaterial);
   sky.position.copy(camera.position);
   sky.frustumCulled = false;
   scene.add(sky);
@@ -163,8 +165,8 @@ function makeGrass() {
   for (let i = 0; i < count; i++) {
     // Mix a near field with a broad distant field, avoiding a visible tiling grid.
     const near = i % 4 !== 0;
-    const x = (random() - 0.5) * (near ? 44 : 200);
-    const z = near ? 9 - random() * 54 : -28 - Math.pow(random(), 1.7) * 650;
+    const x = (random() - 0.5) * (near ? 100 : 240);
+    const z = near ? 40 - random() * 160 : -28 - Math.pow(random(), 1.7) * 650;
     offsets.set([x, -0.05, z], i * 3);
     const h = 0.69 + Math.pow(random(), 0.65) * 0.81;
     shapes.set([h, 0.018 + random() * 0.022, random() * Math.PI, random()], i * 4);
@@ -221,7 +223,7 @@ function makeLighting() {
   const pinkLight = new THREE.DirectionalLight('#9ca8de', 2.2);
   pinkLight.position.set(-8, 5, -1);
   scene.add(pinkLight);
-  const rim = new THREE.DirectionalLight('#dceaff', 4.5);
+  const rim = new THREE.DirectionalLight('#ffe4bf', 3.5);
   rim.position.set(12, 5, -20);
   scene.add(rim);
   // Procedural studio-like environment gives the metal broad, soft reflections.
@@ -242,44 +244,20 @@ function makeLighting() {
   envScene.traverse(o => {o.geometry?.dispose();o.material?.dispose();});
 }
 
-function makePost() {
-  composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new OutputPass());
-  // Static film grain and restrained vignette echo the reference's photographic texture.
-  composer.addPass(new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2(innerWidth, innerHeight) } },
-    vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 resolution;varying vec2 vUv;
-      void main(){vec2 px=vec2(.6)/resolution;vec3 c=texture2D(tDiffuse,vUv).rgb*.5;
-        c+=(texture2D(tDiffuse,vUv+vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv-vec2(px.x,0.)).rgb+texture2D(tDiffuse,vUv+vec2(0.,px.y)).rgb+texture2D(tDiffuse,vUv-vec2(0.,px.y)).rgb)*.125;
-        float grain=fract(sin(dot(floor(vUv*resolution),vec2(12.9898,78.233)))*43758.5453)-.5;
-        float v=dot((vUv-.5)*vec2(1.,.85),(vUv-.5)*vec2(1.,.85));c*=1.-v*.25;c+=grain*.024;
-        gl_FragColor=vec4(c,1.);}`
-  }));
-}
-
 function resize() {
   camera.aspect = innerWidth / innerHeight;
-  // Preserve the horizon and generous portrait framing as the camera follows.
-  camera.fov = camera.aspect < 1 ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(24)) / camera.aspect)) : 48;
-  const downAngle = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.16);
-  camera.lookAt(camera.position.x, camera.position.y - Math.tan(downAngle) * 24, camera.position.z - 24);
+  director?.apply();
   camera.updateProjectionMatrix();
-  camera.updateMatrixWorld();
-  moonDirection.copy(new THREE.Vector3(camera.aspect < 1 ? .57 : .46, camera.aspect < 1 ? .72 : .56,.5).unproject(camera).sub(camera.position).normalize());
-  skyMaterial.uniforms.uMoonRadius.value=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) * (camera.aspect < 1 ? .075 : .14);
   const low = qualityMode === 'low' || (qualityMode === 'auto' && autoLow);
   const dpr = Math.min(devicePixelRatio, low ? 1 : 1.65);
   renderer.setPixelRatio(dpr);
   renderer.setSize(innerWidth, innerHeight);
-  composer.setPixelRatio(dpr);
-  composer.setSize(innerWidth, innerHeight);
-  composer.passes.at(-1).uniforms.resolution.value.set(innerWidth * dpr, innerHeight * dpr);
+  effects.resize(innerWidth,innerHeight,dpr,low);
   grassGeometry.instanceCount = low ? 110000 : 240000;
 }
 
 function setMotion() {
+  audio?.setPaused(paused || document.hidden);
   motion.setAttribute('aria-pressed', String(paused));
   motion.setAttribute('aria-label', paused ? 'Resume night' : 'Pause night');
   motion.title = paused ? 'Resume night (Space)' : 'Pause night (Space)';
@@ -306,11 +284,12 @@ document.addEventListener('pointermove', revealControls);
 document.addEventListener('pointerdown', revealControls);
 document.addEventListener('keydown', e => {
   if (e.target.matches('button,select,input')) return;
-  if(e.code==='Space'){e.preventDefault();paused=!paused;setMotion();revealControls();}
-  if(e.key.toLowerCase()==='f') toggleFullscreen();
+  if(e.code==='Space'){e.preventDefault();audio?.cue('ui');paused=!paused;setMotion();revealControls();}
+  if(e.key.toLowerCase()==='f'){audio?.cue('ui');toggleFullscreen();}
   if(e.key==='Escape') controls.classList.remove('visible');
 });
 // Reduced motion suppresses ambient animation without blocking the story.
+document.addEventListener('visibilitychange',()=>audio?.setPaused(paused || document.hidden));
 document.querySelector('#retry').addEventListener('click', ()=>location.reload());
 
 function fail(error) {
@@ -331,20 +310,36 @@ try {
   renderer.domElement.addEventListener('webglcontextlost', e=>{e.preventDefault();fail(new Error('WebGL context lost'));});
   makeSky();makeLighting();makeGrass();
   const robots = [makeRobot(false), makeRobot(true)];
-  makePost();resize();setMotion();
-  const encounter = createEncounter(robots, camera, reducedMotion);
+  const handHold = new HandHold(scene,robots);
+  const skyPoem = new SkyPoem();
+  director = new CameraDirector(camera,robots,reducedMotion);
+  effects = new CinematicEffects(renderer,scene,camera,grass);composer=effects.composer;
+  audio = new AudioManager(camera,robots,reducedMotion);
+  const encounter = createEncounter(robots,reducedMotion,()=>!paused&&!transition?.replaying);
+  transition = new SceneTransition(()=>{encounter.reset();director.reset();audio.restart();});
+  document.querySelector('#restart').addEventListener('click',()=>{if(!paused&&!transition.replaying)transition.replay();});
+  resize();setMotion();
   window.addEventListener('resize',resize);
   let last=performance.now();
   renderer.setAnimationLoop(now=>{
     const delta=Math.min((now-last)/1000,.05);last=now;
     if(document.hidden) return;
-    encounter.update(paused ? 0 : delta);
+    const dt=paused?0:delta;
+    transition.update(dt);
+    if(!transition.replaying)encounter.update(dt);
+    handHold.update(encounter.state);
+    skyPoem.update(encounter.state,reducedMotion.matches);
+    director.update(dt,encounter.state);
+    effects.update(dt,encounter.state,director,camera,moonDirection);
+    audio.update(dt,encounter.state,{low:effects.low,replayGain:transition.gain});
+    sky.position.copy(camera.position);
     grass.material.uniforms.uPlayer.value.set(robots[0].position.x, robots[0].position.z);
     const story = encounter.state;
-    const resting = ['settling','watching','ended'].includes(story.phase);
-    grass.material.uniforms.uRest.value.set((robots[0].position.x+robots[1].position.x)/2,(robots[0].position.z+robots[1].position.z)/2,resting ? (story.phase==='settling' ? Math.min(story.elapsed/3.5,1) : 1) : 0);
+    const resting = story.restAmount > 0;
+    grass.material.uniforms.uRest.value.set((robots[0].position.x+robots[1].position.x)/2,(robots[0].position.z+robots[1].position.z)/2,resting ? story.restAmount : 0);
     if(!paused && !reducedMotion.matches) sceneTime+=delta;
     grass.material.uniforms.uTime.value=sceneTime;
+    skyMaterial.uniforms.uTime.value=sceneTime;
     renderer.info.reset();composer.render();
     if(!adapted && qualityMode==='auto') {
       elapsed+=delta;frames++;
@@ -354,7 +349,7 @@ try {
   });
   // Read-only diagnostics for rendering and encounter verification.
   window.__meadow = {
-    get stats(){return { encounter:encounter.state,blades:grassGeometry.instanceCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,paused,time:sceneTime,quality:qualityMode,robots:robots.map(r=>({position:r.position.toArray(),rotation:r.rotation.toArray().slice(0,3)})) };},
+    get stats(){return { hands:handHold.state,poemLetters:skyPoem.count,camera:director.state,audio:audio.state,effects:effects.state,fade:transition.phase,encounter:encounter.state,blades:grassGeometry.instanceCount,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,paused,time:sceneTime,quality:qualityMode,robots:robots.map(r=>({position:r.position.toArray(),rotation:r.rotation.toArray().slice(0,3)})) };},
     projectRobots(){return robots.map(r=>new THREE.Vector3(0,2.65,0).applyMatrix4(r.matrixWorld).project(camera).toArray());}
   };
 } catch(error) {fail(error);}
