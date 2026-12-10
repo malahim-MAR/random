@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f7f2"><meta name="description" content="Still — a journal for slower days, small discoveries, and a life well noticed.">
+  <title>Still — A journal for the everyday</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="journal">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Still home">still<span>.</span></a>
+    <div class="profile"><div class="profile-art"><span>j</span></div><p>A little space for</p><strong>the curious mind.</strong><span class="profile-caption">Stay a while.</span></div>
+    <nav aria-label="Main navigation">
+      <button class="nav-item active" data-view="journal"><i data-icon="grid"></i>The journal<span class="nav-dot"></span></button>
+      <button class="nav-item" data-view="saved"><i data-icon="bookmark"></i>Saved stories<span class="saved-count">0</span></button>
+      <button class="nav-item" data-view="about"><i data-icon="sun"></i>About still</button>
+    </nav>
+    <div class="sidebar-note"><span class="little-flower">✳</span><p>Less noise.<br>More noticing.</p><span>An independent journal<br>for the everyday.</span></div>
+    <div class="sidebar-footer">MADE WITH INTENTION <span>© 2026</span></div>
+  </aside>
+  <main>
+    <header class="topbar"><span>A JOURNAL FOR THE EVERYDAY</span><div class="topbar-right"><span class="date-label">A good day to slow down</span><button class="icon-button" id="search-toggle" aria-label="Search stories"><i data-icon="search"></i></button></div></header>
+    <div class="search-box" hidden><i data-icon="search"></i><input id="search" type="search" placeholder="Find a story, an idea, a little inspiration…" aria-label="Search stories"><button id="close-search" aria-label="Close search">×</button></div>
+    <section id="home-view">
+      <div class="intro"><div><div class="eyebrow">SLOW DOWN. LOOK AROUND.</div><h1>Life, in the little things<span>.</span></h1><p>Notes on living thoughtfully, finding beauty, and being here.</p></div><span class="intro-flower" aria-hidden="true">✳</span></div>
+      <div class="filter-row"><div class="filters" aria-label="Filter by topic"><button class="selected" data-filter="All stories">All stories</button><button data-filter="Mindful living">Mindful living</button><button data-filter="Everyday rituals">Everyday rituals</button><button data-filter="Places & spaces">Places & spaces</button><button data-filter="Personal notes">Personal notes</button></div><span id="story-count">6 stories</span></div>
+      <div id="stories-content"></div>
+      <footer class="bottom-note"><span>Something to read. Something to take with you.</span><span>Take your time <i data-icon="sun"></i></span></footer>
+    </section>
+    <section id="article-view" hidden></section>
+    <section id="about-view" hidden><button class="back-button" data-back>Back to the journal</button><div class="about-content"><span class="eyebrow">A SMALL CORNER OF THE INTERNET</span><h1>A little less hurry.<br>A little more here.</h1><p>Still is an independent journal about the things we tend to walk past. A patch of afternoon light. A familiar street. The quiet pleasure of making something with your hands.</p><p>We share thoughtful stories about everyday rituals, places that feel like home, and the art of paying attention. No grand transformations required. Just a little room to notice.</p><span class="about-signature">Thanks for being here.<br><em>The still journal</em></span></div></section>
+  </main>
+</div>
+<div class="toast" role="status"></div>
+<script src="motion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
