@@ -1,0 +1,7 @@
+project_id = "still-meet"
+
+[functions.create-room]
+verify_jwt = false
+
+[functions.get-token]
+verify_jwt = false

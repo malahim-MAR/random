@@ -1,0 +1,51 @@
+{
+  "version": "5",
+  "specifiers": {
+    "npm:livekit-server-sdk@2.20.2": "2.20.2",
+    "npm:nanoid@6.0.2": "6.0.2"
+  },
+  "npm": {
+    "@bufbuild/protobuf@1.10.1": {
+      "integrity": "sha512-wJ8ReQbHxsAfXhrf9ixl0aYbZorRuOWpBNzm8pL8ftmSxQx/wnJD5Eg861NwJU/czy2VXFIebCeZnZrI9rktIQ=="
+    },
+    "@livekit/protocol@1.56.0": {
+      "integrity": "sha512-HpC/MAyqfKLXZvQFjrtnQAOl809RUfAARxyThyrgACOvo4hh3oONOidHcwSqCT1MlyHtfWGqK7OnxnFVm93QAg==",
+      "dependencies": [
+        "@bufbuild/protobuf"
+      ]
+    },
+    "jose@5.10.0": {
+      "integrity": "sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg=="
+    },
+    "livekit-server-sdk@2.20.2": {
+      "integrity": "sha512-kknRU5x0UZioSeMImKPba0yej53yYUH71QOisIJkLdLEOORamAtRhdaTV/z9cdO8FexmaMYwOxFr2VtPf19tAg==",
+      "dependencies": [
+        "@bufbuild/protobuf",
+        "@livekit/protocol",
+        "jose"
+      ]
+    },
+    "nanoid@6.0.2": {
+      "integrity": "sha512-hIvVOb9Qr1p/9CNNLOe0OlWvgx/ziTsVwKN/GDSsuArN2K0wDiafP3s0SWmsm7o2BdnyS8Z9Z64NFBUbn6ziBg==",
+      "bin": true
+    }
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@livekit/components-react@2.9.26",
+        "npm:@livekit/components-styles@1.2.0",
+        "npm:@supabase/supabase-js@2.120.0",
+        "npm:@types/node@24.19.5",
+        "npm:@types/react-dom@19.3.0",
+        "npm:@types/react@19.3.4",
+        "npm:livekit-client@2.26.3",
+        "npm:lucide-react@1.91.0",
+        "npm:next@16.5.1",
+        "npm:react-dom@19.3.1",
+        "npm:react@19.3.1",
+        "npm:typescript@5.9.3"
+      ]
+    }
+  }
+}
