@@ -34,7 +34,7 @@ Import the Git repository into Vercel. Select `6` as the root directory and the 
 
 ## Check a meeting
 
-Open a generated link in two browsers. Join with different names, check audio and video, share a screen on desktop, then leave both calls. LiveKit keeps unused rooms for 600 seconds and allows 30 seconds to rejoin after the last person leaves. After deletion, submitting the pre-join form returns the invalid meeting screen. Only a new link can start a new meeting through the app.
+Open a generated link in two browsers. Join with different names, check audio and video, share a screen on desktop, then leave both calls. LiveKit is configured with a 600-second initial timeout and a 30-second departure timeout. Cleanup can take longer. In a live test the link still worked at 54 seconds and was invalid at 60 seconds. After deletion, submitting the pre-join form returns the invalid meeting screen. Only a new link can start a new meeting through the app.
 
 The room check happens immediately before issuing a token. Removing a room does not itself invalidate an already issued JWT. A still-valid token could recreate the room if used directly with LiveKit while automatic room creation is enabled. The app requests a fresh token on every join and rejoin.
 
@@ -71,3 +71,4 @@ The room check happens immediately before issuing a token. Removing a room does 
 ```
 
 See the [Supabase deployment guide](https://supabase.com/docs/guides/functions/deploy) and [LiveKit room options](https://docs.livekit.io/reference/server-sdk-js/interfaces/CreateOptions.html).
+
